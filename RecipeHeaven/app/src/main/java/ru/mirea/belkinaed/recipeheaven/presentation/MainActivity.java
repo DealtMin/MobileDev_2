@@ -13,16 +13,18 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import ru.mirea.belkinaed.recipeheaven.R;
-import ru.mirea.belkinaed.recipeheaven.domain.models.Recipe;
 
 public class MainActivity extends AppCompatActivity {
 
     private MainViewModel viewModel;
 
     private TextView tvWeather;
-    private TextView tvRecipes;
+    private RecyclerView recyclerView;
+    private RecipeAdapter recipeAdapter;
     private Button btnLogout;
     private Button btnLogin;
     private Button btnFilterByWeather;
@@ -40,10 +42,14 @@ public class MainActivity extends AppCompatActivity {
         });
 
         tvWeather = findViewById(R.id.tvWeather);
-        tvRecipes = findViewById(R.id.tvRecipes);
         btnLogout = findViewById(R.id.btnLogout);
         btnLogin = findViewById(R.id.btnLogin);
         btnFilterByWeather = findViewById(R.id.btnFilterByWeather);
+
+        recyclerView = findViewById(R.id.recyclerView);
+        recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        recipeAdapter = new RecipeAdapter();
+        recyclerView.setAdapter(recipeAdapter);
 
         viewModel = new ViewModelProvider(this, new MainViewModelFactory(this)).get(MainViewModel.class);
 
@@ -60,23 +66,17 @@ public class MainActivity extends AppCompatActivity {
         viewModel.getCombinedDataLiveData().observe(this, combinedData -> {
             if (combinedData != null) {
                 tvWeather.setText("Текущая погода: " + combinedData.getWeather());
+            }
+        });
 
-                StringBuilder sb = new StringBuilder();
-                if (combinedData.getRecipes() != null && !combinedData.getRecipes().isEmpty()) {
-                    for (Recipe recipe : combinedData.getRecipes()) {
-                        sb.append("- ").append(recipe.getName())
-                                .append(" (").append(recipe.getType()).append(")")
-                                .append("  Инструкция: ").append(recipe.getSteps()).append("\n\n");
-                    }
-                } else {
-                    sb.append("Нет рецептов.");
-                }
-                tvRecipes.setText(sb.toString().trim());
+        viewModel.getRecipesLiveData().observe(this, recipes -> {
+            if (recipes != null) {
+                recipeAdapter.setItems(recipes);
             }
         });
 
         viewModel.getLogOutSuccess().observe(this, isLoggedOut -> {
-            if (Boolean.TRUE.equals(isLoggedOut)) {
+            if (isLoggedOut) {
                 Toast.makeText(MainActivity.this, "Вы вышли из аккаунта", Toast.LENGTH_SHORT).show();
                 Intent intent = new Intent(MainActivity.this, AuthActivity.class);
                 startActivity(intent);

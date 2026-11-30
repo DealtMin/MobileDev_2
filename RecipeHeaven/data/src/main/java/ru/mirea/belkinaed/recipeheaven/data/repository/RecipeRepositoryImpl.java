@@ -25,23 +25,51 @@ public class RecipeRepositoryImpl implements ru.mirea.belkinaed.recipeheaven.dom
         this.recipeStorage = recipeStorage;
     }
 
+    private void initStubDataIfNeeded() {
+        if (recipeStorage == null) return;
+        List<ru.mirea.belkinaed.recipeheaven.data.storage.models.Recipe> existing = recipeStorage.getAllRecipes();
+        if (existing == null || existing.isEmpty()) {
+            recipeStorage.insertRecipe(new ru.mirea.belkinaed.recipeheaven.data.storage.models.Recipe(1, "Лимонад со льдом", "sunny", "Смешать лимонный сок, воду и лед"));
+            recipeStorage.insertRecipe(new ru.mirea.belkinaed.recipeheaven.data.storage.models.Recipe(2, "Мороженое", "sunny", "Заморозить сливки с сахаром и ягодами"));
+            recipeStorage.insertRecipe(new ru.mirea.belkinaed.recipeheaven.data.storage.models.Recipe(3, "Горячий шоколад", "cloudy", "Растопить шоколад в горячем молоке"));
+            recipeStorage.insertRecipe(new ru.mirea.belkinaed.recipeheaven.data.storage.models.Recipe(4, "Грибной крем-суп", "rainy", "Сварить грибной бульон, пюрировать"));
+            recipeStorage.insertRecipe(new ru.mirea.belkinaed.recipeheaven.data.storage.models.Recipe(5, "Пряный чай", "snowy", "Заварить черный чай со специями и корицей"));
+        }
+    }
+
+    private ru.mirea.belkinaed.recipeheaven.domain.models.Recipe[] getMockRecipes() {
+        return new ru.mirea.belkinaed.recipeheaven.domain.models.Recipe[]{
+                new ru.mirea.belkinaed.recipeheaven.domain.models.Recipe(1, "Лимонад со льдом", "sunny", "Смешать лимонный сок, воду и лед"),
+                new ru.mirea.belkinaed.recipeheaven.domain.models.Recipe(2, "Мороженое", "sunny", "Заморозить сливки с сахаром и ягодами"),
+                new ru.mirea.belkinaed.recipeheaven.domain.models.Recipe(3, "Горячий шоколад", "cloudy", "Растопить шоколад в горячем молоке"),
+                new ru.mirea.belkinaed.recipeheaven.domain.models.Recipe(4, "Грибной крем-суп", "rainy", "Сварить грибной бульон, пюрировать"),
+                new ru.mirea.belkinaed.recipeheaven.domain.models.Recipe(5, "Пряный чай", "snowy", "Заварить черный чай со специями и корицей")
+        };
+    }
+
     @Override
     public ru.mirea.belkinaed.recipeheaven.domain.models.Recipe getRecipe(int id) {
         if (recipeStorage == null) return null;
+        initStubDataIfNeeded();
         ru.mirea.belkinaed.recipeheaven.data.storage.models.Recipe dataRecipe = recipeStorage.getRecipeById(id);
         return mapToDomain(dataRecipe);
     }
 
     @Override
     public ru.mirea.belkinaed.recipeheaven.domain.models.Recipe[] getRecipes() {
-        if (recipeStorage == null) return new ru.mirea.belkinaed.recipeheaven.domain.models.Recipe[0];
+        if (recipeStorage == null) return getMockRecipes();
+        initStubDataIfNeeded();
         List<ru.mirea.belkinaed.recipeheaven.data.storage.models.Recipe> dataRecipes = recipeStorage.getAllRecipes();
+        if (dataRecipes == null || dataRecipes.isEmpty()) {
+            return getMockRecipes();
+        }
         return mapToDomainArray(dataRecipes);
     }
 
     @Override
     public ru.mirea.belkinaed.recipeheaven.domain.models.Recipe[] getRecipesByWeatherType(String type) {
         if (recipeStorage == null) return new ru.mirea.belkinaed.recipeheaven.domain.models.Recipe[0];
+        initStubDataIfNeeded();
         List<ru.mirea.belkinaed.recipeheaven.data.storage.models.Recipe> dataRecipes = recipeStorage.getRecipesByWeatherType(type);
         return mapToDomainArray(dataRecipes);
     }
@@ -49,6 +77,7 @@ public class RecipeRepositoryImpl implements ru.mirea.belkinaed.recipeheaven.dom
     @Override
     public ru.mirea.belkinaed.recipeheaven.domain.models.Recipe[] getRecipesByUser(int userId) {
         if (recipeStorage == null) return new ru.mirea.belkinaed.recipeheaven.domain.models.Recipe[0];
+        initStubDataIfNeeded();
         List<ru.mirea.belkinaed.recipeheaven.data.storage.models.Recipe> dataRecipes = recipeStorage.getRecipesByUserId(userId);
         return mapToDomainArray(dataRecipes);
     }

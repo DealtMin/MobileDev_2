@@ -103,7 +103,6 @@ public class AuthViewModel extends ViewModel {
 
     @Override
     protected void onCleared() {
-        super.onCleared();
         executor.shutdown();
     }
 }

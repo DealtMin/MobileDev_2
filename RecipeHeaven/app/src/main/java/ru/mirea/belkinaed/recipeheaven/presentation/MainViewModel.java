@@ -77,6 +77,10 @@ public class MainViewModel extends ViewModel {
         return combinedDataLiveData;
     }
 
+    public LiveData<List<Recipe>> getRecipesLiveData() {
+        return dbRecipesLiveData;
+    }
+
     public LiveData<Boolean> getIsUserLoggedIn() {
         return isUserLoggedIn;
     }
@@ -95,15 +99,6 @@ public class MainViewModel extends ViewModel {
     public void loadData() {
         executor.execute(() -> {
             Recipe[] existing = getRecipesUseCase.execute();
-            if (existing == null || existing.length == 0) {
-                createRecipeUseCase.execute(new Recipe(1, "Лимонад со льдом", "sunny", "Смешать лимонный сок, воду и лед"));
-                createRecipeUseCase.execute(new Recipe(2, "Мороженое", "sunny", "Заморозить сливки с сахаром и ягодами"));
-                createRecipeUseCase.execute(new Recipe(3, "Горячий шоколад", "cloudy", "Растопить шоколад в горячем молоке"));
-                createRecipeUseCase.execute(new Recipe(4, "Грибной крем-суп", "rainy", "Сварить грибной бульон, пюрировать"));
-                createRecipeUseCase.execute(new Recipe(5, "Пряный чай", "snowy", "Заварить черный чай со специями и корицей"));
-                existing = getRecipesUseCase.execute();
-            }
-
             String weather = getWeatherUseCase.execute().getWeather();
             networkWeatherLiveData.postValue(weather);
 
