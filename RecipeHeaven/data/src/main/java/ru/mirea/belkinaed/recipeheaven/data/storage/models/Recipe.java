@@ -5,12 +5,18 @@ public class Recipe {
     private String name;
     private String weaterType;
     private String steps;
+    private String imageUrl;
 
     public Recipe(int id, String name, String type, String steps) {
+        this(id, name, type, steps, null);
+    }
+
+    public Recipe(int id, String name, String type, String steps, String imageUrl) {
         this.id = id;
         this.name = name;
         this.weaterType = type;
         this.steps = steps;
+        this.imageUrl = imageUrl;
     }
 
     public int getId() {
@@ -29,4 +35,7 @@ public class Recipe {
         return weaterType;
     }
 
+    public String getImageUrl() {
+        return imageUrl;
+    }
 }

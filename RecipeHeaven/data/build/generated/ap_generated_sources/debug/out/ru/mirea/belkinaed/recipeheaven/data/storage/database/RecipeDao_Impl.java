@@ -36,7 +36,7 @@ public final class RecipeDao_Impl implements RecipeDao {
       @Override
       @NonNull
       protected String createQuery() {
-        return "INSERT OR REPLACE INTO `recipes` (`id`,`name`,`weatherType`,`steps`,`userId`) VALUES (nullif(?, 0),?,?,?,?)";
+        return "INSERT OR REPLACE INTO `recipes` (`id`,`name`,`weatherType`,`steps`,`userId`,`imageUrl`) VALUES (nullif(?, 0),?,?,?,?,?)";
       }
 
       @Override
@@ -59,13 +59,18 @@ public final class RecipeDao_Impl implements RecipeDao {
           statement.bindString(4, entity.getSteps());
         }
         statement.bindLong(5, entity.getUserId());
+        if (entity.getImageUrl() == null) {
+          statement.bindNull(6);
+        } else {
+          statement.bindString(6, entity.getImageUrl());
+        }
       }
     };
     this.__updateAdapterOfRecipeEntity = new EntityDeletionOrUpdateAdapter<RecipeEntity>(__db) {
       @Override
       @NonNull
       protected String createQuery() {
-        return "UPDATE OR ABORT `recipes` SET `id` = ?,`name` = ?,`weatherType` = ?,`steps` = ?,`userId` = ? WHERE `id` = ?";
+        return "UPDATE OR ABORT `recipes` SET `id` = ?,`name` = ?,`weatherType` = ?,`steps` = ?,`userId` = ?,`imageUrl` = ? WHERE `id` = ?";
       }
 
       @Override
@@ -88,7 +93,12 @@ public final class RecipeDao_Impl implements RecipeDao {
           statement.bindString(4, entity.getSteps());
         }
         statement.bindLong(5, entity.getUserId());
-        statement.bindLong(6, entity.getId());
+        if (entity.getImageUrl() == null) {
+          statement.bindNull(6);
+        } else {
+          statement.bindString(6, entity.getImageUrl());
+        }
+        statement.bindLong(7, entity.getId());
       }
     };
     this.__preparedStmtOfDeleteRecipeById = new SharedSQLiteStatement(__db) {
@@ -158,6 +168,7 @@ public final class RecipeDao_Impl implements RecipeDao {
       final int _cursorIndexOfWeatherType = CursorUtil.getColumnIndexOrThrow(_cursor, "weatherType");
       final int _cursorIndexOfSteps = CursorUtil.getColumnIndexOrThrow(_cursor, "steps");
       final int _cursorIndexOfUserId = CursorUtil.getColumnIndexOrThrow(_cursor, "userId");
+      final int _cursorIndexOfImageUrl = CursorUtil.getColumnIndexOrThrow(_cursor, "imageUrl");
       final RecipeEntity _result;
       if (_cursor.moveToFirst()) {
         final int _tmpId;
@@ -182,7 +193,13 @@ public final class RecipeDao_Impl implements RecipeDao {
         }
         final int _tmpUserId;
         _tmpUserId = _cursor.getInt(_cursorIndexOfUserId);
-        _result = new RecipeEntity(_tmpId,_tmpName,_tmpWeatherType,_tmpSteps,_tmpUserId);
+        final String _tmpImageUrl;
+        if (_cursor.isNull(_cursorIndexOfImageUrl)) {
+          _tmpImageUrl = null;
+        } else {
+          _tmpImageUrl = _cursor.getString(_cursorIndexOfImageUrl);
+        }
+        _result = new RecipeEntity(_tmpId,_tmpName,_tmpWeatherType,_tmpSteps,_tmpUserId,_tmpImageUrl);
       } else {
         _result = null;
       }
@@ -205,6 +222,7 @@ public final class RecipeDao_Impl implements RecipeDao {
       final int _cursorIndexOfWeatherType = CursorUtil.getColumnIndexOrThrow(_cursor, "weatherType");
       final int _cursorIndexOfSteps = CursorUtil.getColumnIndexOrThrow(_cursor, "steps");
       final int _cursorIndexOfUserId = CursorUtil.getColumnIndexOrThrow(_cursor, "userId");
+      final int _cursorIndexOfImageUrl = CursorUtil.getColumnIndexOrThrow(_cursor, "imageUrl");
       final List<RecipeEntity> _result = new ArrayList<RecipeEntity>(_cursor.getCount());
       while (_cursor.moveToNext()) {
         final RecipeEntity _item;
@@ -230,7 +248,13 @@ public final class RecipeDao_Impl implements RecipeDao {
         }
         final int _tmpUserId;
         _tmpUserId = _cursor.getInt(_cursorIndexOfUserId);
-        _item = new RecipeEntity(_tmpId,_tmpName,_tmpWeatherType,_tmpSteps,_tmpUserId);
+        final String _tmpImageUrl;
+        if (_cursor.isNull(_cursorIndexOfImageUrl)) {
+          _tmpImageUrl = null;
+        } else {
+          _tmpImageUrl = _cursor.getString(_cursorIndexOfImageUrl);
+        }
+        _item = new RecipeEntity(_tmpId,_tmpName,_tmpWeatherType,_tmpSteps,_tmpUserId,_tmpImageUrl);
         _result.add(_item);
       }
       return _result;
@@ -258,6 +282,7 @@ public final class RecipeDao_Impl implements RecipeDao {
       final int _cursorIndexOfWeatherType = CursorUtil.getColumnIndexOrThrow(_cursor, "weatherType");
       final int _cursorIndexOfSteps = CursorUtil.getColumnIndexOrThrow(_cursor, "steps");
       final int _cursorIndexOfUserId = CursorUtil.getColumnIndexOrThrow(_cursor, "userId");
+      final int _cursorIndexOfImageUrl = CursorUtil.getColumnIndexOrThrow(_cursor, "imageUrl");
       final List<RecipeEntity> _result = new ArrayList<RecipeEntity>(_cursor.getCount());
       while (_cursor.moveToNext()) {
         final RecipeEntity _item;
@@ -283,7 +308,13 @@ public final class RecipeDao_Impl implements RecipeDao {
         }
         final int _tmpUserId;
         _tmpUserId = _cursor.getInt(_cursorIndexOfUserId);
-        _item = new RecipeEntity(_tmpId,_tmpName,_tmpWeatherType,_tmpSteps,_tmpUserId);
+        final String _tmpImageUrl;
+        if (_cursor.isNull(_cursorIndexOfImageUrl)) {
+          _tmpImageUrl = null;
+        } else {
+          _tmpImageUrl = _cursor.getString(_cursorIndexOfImageUrl);
+        }
+        _item = new RecipeEntity(_tmpId,_tmpName,_tmpWeatherType,_tmpSteps,_tmpUserId,_tmpImageUrl);
         _result.add(_item);
       }
       return _result;
@@ -307,6 +338,7 @@ public final class RecipeDao_Impl implements RecipeDao {
       final int _cursorIndexOfWeatherType = CursorUtil.getColumnIndexOrThrow(_cursor, "weatherType");
       final int _cursorIndexOfSteps = CursorUtil.getColumnIndexOrThrow(_cursor, "steps");
       final int _cursorIndexOfUserId = CursorUtil.getColumnIndexOrThrow(_cursor, "userId");
+      final int _cursorIndexOfImageUrl = CursorUtil.getColumnIndexOrThrow(_cursor, "imageUrl");
       final List<RecipeEntity> _result = new ArrayList<RecipeEntity>(_cursor.getCount());
       while (_cursor.moveToNext()) {
         final RecipeEntity _item;
@@ -332,7 +364,13 @@ public final class RecipeDao_Impl implements RecipeDao {
         }
         final int _tmpUserId;
         _tmpUserId = _cursor.getInt(_cursorIndexOfUserId);
-        _item = new RecipeEntity(_tmpId,_tmpName,_tmpWeatherType,_tmpSteps,_tmpUserId);
+        final String _tmpImageUrl;
+        if (_cursor.isNull(_cursorIndexOfImageUrl)) {
+          _tmpImageUrl = null;
+        } else {
+          _tmpImageUrl = _cursor.getString(_cursorIndexOfImageUrl);
+        }
+        _item = new RecipeEntity(_tmpId,_tmpName,_tmpWeatherType,_tmpSteps,_tmpUserId,_tmpImageUrl);
         _result.add(_item);
       }
       return _result;

@@ -88,7 +88,13 @@ public class RecipeDbStorage implements RecipeStorage {
 
     private Recipe mapToStorageModel(RecipeEntity entity) {
         if (entity == null) return null;
-        return new Recipe(entity.getId(), entity.getName(), entity.getWeatherType(), entity.getSteps());
+        return new Recipe(
+                entity.getId(),
+                entity.getName(),
+                entity.getWeatherType(),
+                entity.getSteps(),
+                entity.getImageUrl()
+        );
     }
 
     private List<Recipe> mapToStorageModelList(List<RecipeEntity> entities) {
@@ -108,7 +114,8 @@ public class RecipeDbStorage implements RecipeStorage {
                 storageModel.getName(),
                 storageModel.getType(),
                 storageModel.getSteps(),
-                0
+                0,
+                storageModel.getImageUrl()
         );
     }
 }

@@ -29,21 +29,41 @@ public class RecipeRepositoryImpl implements ru.mirea.belkinaed.recipeheaven.dom
         if (recipeStorage == null) return;
         List<ru.mirea.belkinaed.recipeheaven.data.storage.models.Recipe> existing = recipeStorage.getAllRecipes();
         if (existing == null || existing.isEmpty()) {
-            recipeStorage.insertRecipe(new ru.mirea.belkinaed.recipeheaven.data.storage.models.Recipe(1, "Лимонад со льдом", "sunny", "Смешать лимонный сок, воду и лед"));
-            recipeStorage.insertRecipe(new ru.mirea.belkinaed.recipeheaven.data.storage.models.Recipe(2, "Мороженое", "sunny", "Заморозить сливки с сахаром и ягодами"));
-            recipeStorage.insertRecipe(new ru.mirea.belkinaed.recipeheaven.data.storage.models.Recipe(3, "Горячий шоколад", "cloudy", "Растопить шоколад в горячем молоке"));
-            recipeStorage.insertRecipe(new ru.mirea.belkinaed.recipeheaven.data.storage.models.Recipe(4, "Грибной крем-суп", "rainy", "Сварить грибной бульон, пюрировать"));
-            recipeStorage.insertRecipe(new ru.mirea.belkinaed.recipeheaven.data.storage.models.Recipe(5, "Пряный чай", "snowy", "Заварить черный чай со специями и корицей"));
+            recipeStorage.insertRecipe(new ru.mirea.belkinaed.recipeheaven.data.storage.models.Recipe(
+                    1, "Лимонад со льдом", "sunny", "Смешать лимонный сок, воду и лед",
+                    "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=500"));
+            recipeStorage.insertRecipe(new ru.mirea.belkinaed.recipeheaven.data.storage.models.Recipe(
+                    2, "Мороженое", "sunny", "Заморозить сливки с сахаром и ягодами",
+                    "https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=500"));
+            recipeStorage.insertRecipe(new ru.mirea.belkinaed.recipeheaven.data.storage.models.Recipe(
+                    3, "Горячий шоколад", "cloudy", "Растопить шоколад в горячем молоке",
+                    "https://images.unsplash.com/photo-1542990253-0d0f5be5f0ed?w=500"));
+            recipeStorage.insertRecipe(new ru.mirea.belkinaed.recipeheaven.data.storage.models.Recipe(
+                    4, "Грибной крем-суп", "rainy", "Сварить грибной бульон, пюрировать",
+                    "https://images.unsplash.com/photo-1547592180-85f173990554?w=500"));
+            recipeStorage.insertRecipe(new ru.mirea.belkinaed.recipeheaven.data.storage.models.Recipe(
+                    5, "Пряный чай", "snowy", "Заварить черный чай со специями и корицей",
+                    "https://images.unsplash.com/photo-1576092768241-dec231879fc3?w=500"));
         }
     }
 
     private ru.mirea.belkinaed.recipeheaven.domain.models.Recipe[] getMockRecipes() {
         return new ru.mirea.belkinaed.recipeheaven.domain.models.Recipe[]{
-                new ru.mirea.belkinaed.recipeheaven.domain.models.Recipe(1, "Лимонад со льдом", "sunny", "Смешать лимонный сок, воду и лед"),
-                new ru.mirea.belkinaed.recipeheaven.domain.models.Recipe(2, "Мороженое", "sunny", "Заморозить сливки с сахаром и ягодами"),
-                new ru.mirea.belkinaed.recipeheaven.domain.models.Recipe(3, "Горячий шоколад", "cloudy", "Растопить шоколад в горячем молоке"),
-                new ru.mirea.belkinaed.recipeheaven.domain.models.Recipe(4, "Грибной крем-суп", "rainy", "Сварить грибной бульон, пюрировать"),
-                new ru.mirea.belkinaed.recipeheaven.domain.models.Recipe(5, "Пряный чай", "snowy", "Заварить черный чай со специями и корицей")
+                new ru.mirea.belkinaed.recipeheaven.domain.models.Recipe(
+                        1, "Лимонад со льдом", "sunny", "Смешать лимонный сок, воду и лед",
+                        "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=500"),
+                new ru.mirea.belkinaed.recipeheaven.domain.models.Recipe(
+                        2, "Мороженое", "sunny", "Заморозить сливки с сахаром и ягодами",
+                        "https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=500"),
+                new ru.mirea.belkinaed.recipeheaven.domain.models.Recipe(
+                        3, "Горячий шоколад", "cloudy", "Растопить шоколад в горячем молоке",
+                        "https://images.unsplash.com/photo-1542990253-0d0f5be5f0ed?w=500"),
+                new ru.mirea.belkinaed.recipeheaven.domain.models.Recipe(
+                        4, "Грибной крем-суп", "rainy", "Сварить грибной бульон, пюрировать",
+                        "https://images.unsplash.com/photo-1547592180-85f173990554?w=500"),
+                new ru.mirea.belkinaed.recipeheaven.domain.models.Recipe(
+                        5, "Пряный чай", "snowy", "Заварить черный чай со специями и корицей",
+                        "https://images.unsplash.com/photo-1576092768241-dec231879fc3?w=500")
         };
     }
 
@@ -100,7 +120,7 @@ public class RecipeRepositoryImpl implements ru.mirea.belkinaed.recipeheaven.dom
         try {
             ru.mirea.belkinaed.recipeheaven.data.storage.models.Recipe dataRecipe =
                     new ru.mirea.belkinaed.recipeheaven.data.storage.models.Recipe(
-                            id, data.getName(), data.getType(), data.getSteps()
+                            id, data.getName(), data.getType(), data.getSteps(), data.getImageUrl()
                     );
             return recipeStorage.updateRecipe(dataRecipe);
         } catch (Exception e) {
@@ -128,7 +148,8 @@ public class RecipeRepositoryImpl implements ru.mirea.belkinaed.recipeheaven.dom
                 dataRecipe.getId(),
                 dataRecipe.getName(),
                 dataRecipe.getType(),
-                dataRecipe.getSteps()
+                dataRecipe.getSteps(),
+                dataRecipe.getImageUrl()
         );
     }
 
@@ -151,7 +172,8 @@ public class RecipeRepositoryImpl implements ru.mirea.belkinaed.recipeheaven.dom
                 domainRecipe.getId(),
                 domainRecipe.getName(),
                 domainRecipe.getType(),
-                domainRecipe.getSteps()
+                domainRecipe.getSteps(),
+                domainRecipe.getImageUrl()
         );
     }
 }

@@ -1,34 +1,37 @@
 package ru.mirea.belkinaed.recipeheaven.data.storage.api;
 
-import org.json.JSONObject;
+import android.util.Log;
 
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
+import java.io.IOException;
 
+import retrofit2.Response;
+import retrofit2.Retrofit;
+import retrofit2.converter.gson.GsonConverterFactory;
 import ru.mirea.belkinaed.recipeheaven.data.storage.WeatherStorage;
+import ru.mirea.belkinaed.recipeheaven.data.storage.api.dto.CurrentWeatherDto;
+import ru.mirea.belkinaed.recipeheaven.data.storage.api.dto.WeatherResponseDto;
 import ru.mirea.belkinaed.recipeheaven.data.storage.models.Weather;
 
 public class NetworkApi implements WeatherStorage {
 
-    private static final String DEFAULT_API_URL =
-            "https://api.open-meteo.com/v1/forecast?latitude=55.751244&longitude=37.618423&current_weather=true";
+    private static final String TAG = "NetworkApi";
+    private static final String DEFAULT_WEATHER_BASE_URL = "https://api.open-meteo.com/";
 
-    private final String apiUrl;
-    private final ExecutorService executorService;
+    private final WeatherApiService weatherApiService;
 
     public NetworkApi() {
-        this(DEFAULT_API_URL);
+        this(DEFAULT_WEATHER_BASE_URL);
     }
 
-    public NetworkApi(String apiUrl) {
-        this.apiUrl = apiUrl;
-        this.executorService = Executors.newSingleThreadExecutor();
+    public NetworkApi(String baseUrl) {
+        String safeBaseUrl = (baseUrl != null && baseUrl.endsWith("/")) ? baseUrl : DEFAULT_WEATHER_BASE_URL;
+
+        Retrofit retrofit = new Retrofit.Builder()
+                .baseUrl(safeBaseUrl)
+                .addConverterFactory(GsonConverterFactory.create())
+                .build();
+
+        this.weatherApiService = retrofit.create(WeatherApiService.class);
     }
 
     @Override
@@ -37,49 +40,32 @@ public class NetworkApi implements WeatherStorage {
     }
 
     public Weather fetchWeather() {
-        Future<Weather> future = executorService.submit(() -> {
-            HttpURLConnection connection = null;
-            try {
-                URL url = new URL(apiUrl);
-                connection = (HttpURLConnection) url.openConnection();
-                connection.setRequestMethod("GET");
-                connection.setConnectTimeout(5000);
-                connection.setReadTimeout(5000);
-
-                int responseCode = connection.getResponseCode();
-                if (responseCode == HttpURLConnection.HTTP_OK) {
-                    BufferedReader reader = new BufferedReader(
-                            new InputStreamReader(connection.getInputStream())
-                    );
-                    StringBuilder response = new StringBuilder();
-                    String line;
-                    while ((line = reader.readLine()) != null) {
-                        response.append(line);
-                    }
-                    reader.close();
-
-                    JSONObject jsonResponse = new JSONObject(response.toString());
-                    if (jsonResponse.has("current_weather")) {
-                        JSONObject currentWeather = jsonResponse.getJSONObject("current_weather");
-                        int weatherCode = currentWeather.optInt("weathercode", 0);
-                        return new Weather(parseWeatherCode(weatherCode));
-                    }
-                }
-            } catch (Exception e) {
-                e.printStackTrace();
-            } finally {
-                if (connection != null) {
-                    connection.disconnect();
-                }
-            }
-            return new Weather("sunny");
-        });
-
         try {
-            return future.get(5, TimeUnit.SECONDS);
+            Response<WeatherResponseDto> response = weatherApiService
+                    .getWeather(55.751244, 37.618423, true)
+                    .execute();
+
+            if (response.isSuccessful() && response.body() != null) {
+                CurrentWeatherDto currentWeather = response.body().getCurrentWeather();
+                if (currentWeather != null) {
+                    int weatherCode = currentWeather.getWeatherCode();
+                    String parsedWeather = parseWeatherCode(weatherCode);
+                    Log.d(TAG, "Successfully fetched weather via Retrofit: " + parsedWeather);
+                    return new Weather(parsedWeather);
+                } else {
+                    Log.w(TAG, "Weather response body missing current_weather object");
+                }
+            } else {
+                Log.e(TAG, "Weather API HTTP error: Code " + response.code() + ", Message: " + response.message());
+            }
+        } catch (IOException e) {
+            Log.e(TAG, "Network IO error during fetchWeather: " + e.getLocalizedMessage(), e);
         } catch (Exception e) {
-            return new Weather("sunny");
+            Log.e(TAG, "Unexpected error during fetchWeather: " + e.getLocalizedMessage(), e);
         }
+
+        // Fallback in case of error
+        return new Weather("sunny");
     }
 
     private String parseWeatherCode(int code) {

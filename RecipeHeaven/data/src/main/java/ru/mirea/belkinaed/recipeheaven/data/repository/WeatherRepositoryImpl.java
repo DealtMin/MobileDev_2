@@ -13,10 +13,6 @@ public class WeatherRepositoryImpl implements WeatherRepository {
         this.weatherStorage = new NetworkApi();
     }
 
-    public WeatherRepositoryImpl(WeatherStorage weatherStorage) {
-        this.weatherStorage = weatherStorage;
-    }
-
     @Override
     public Weather getWeather() {
         if (weatherStorage == null) {

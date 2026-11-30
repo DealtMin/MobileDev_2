@@ -34,7 +34,7 @@ public class MainActivity extends AppCompatActivity {
         });
 
         if (savedInstanceState == null) {
-            BlankFragment fragment = BlankFragment.newInstance(16);
+            BlankFragment fragment = BlankFragment.newInstance(2);
             getSupportFragmentManager().beginTransaction()
                     .setReorderingAllowed(true)
                     .add(R.id.fragment_container_view, fragment)
