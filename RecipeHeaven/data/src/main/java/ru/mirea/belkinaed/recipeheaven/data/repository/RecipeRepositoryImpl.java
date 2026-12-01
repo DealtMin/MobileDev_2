@@ -25,28 +25,6 @@ public class RecipeRepositoryImpl implements ru.mirea.belkinaed.recipeheaven.dom
         this.recipeStorage = recipeStorage;
     }
 
-    private void initStubDataIfNeeded() {
-        if (recipeStorage == null) return;
-        List<ru.mirea.belkinaed.recipeheaven.data.storage.models.Recipe> existing = recipeStorage.getAllRecipes();
-        if (existing == null || existing.isEmpty()) {
-            recipeStorage.insertRecipe(new ru.mirea.belkinaed.recipeheaven.data.storage.models.Recipe(
-                    1, "Лимонад со льдом", "sunny", "Смешать лимонный сок, воду и лед",
-                    "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=500"));
-            recipeStorage.insertRecipe(new ru.mirea.belkinaed.recipeheaven.data.storage.models.Recipe(
-                    2, "Мороженое", "sunny", "Заморозить сливки с сахаром и ягодами",
-                    "https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=500"));
-            recipeStorage.insertRecipe(new ru.mirea.belkinaed.recipeheaven.data.storage.models.Recipe(
-                    3, "Горячий шоколад", "cloudy", "Растопить шоколад в горячем молоке",
-                    "https://images.unsplash.com/photo-1542990253-0d0f5be5f0ed?w=500"));
-            recipeStorage.insertRecipe(new ru.mirea.belkinaed.recipeheaven.data.storage.models.Recipe(
-                    4, "Грибной крем-суп", "rainy", "Сварить грибной бульон, пюрировать",
-                    "https://images.unsplash.com/photo-1547592180-85f173990554?w=500"));
-            recipeStorage.insertRecipe(new ru.mirea.belkinaed.recipeheaven.data.storage.models.Recipe(
-                    5, "Пряный чай", "snowy", "Заварить черный чай со специями и корицей",
-                    "https://images.unsplash.com/photo-1576092768241-dec231879fc3?w=500"));
-        }
-    }
-
     private ru.mirea.belkinaed.recipeheaven.domain.models.Recipe[] getMockRecipes() {
         return new ru.mirea.belkinaed.recipeheaven.domain.models.Recipe[]{
                 new ru.mirea.belkinaed.recipeheaven.domain.models.Recipe(
@@ -69,16 +47,12 @@ public class RecipeRepositoryImpl implements ru.mirea.belkinaed.recipeheaven.dom
 
     @Override
     public ru.mirea.belkinaed.recipeheaven.domain.models.Recipe getRecipe(int id) {
-        if (recipeStorage == null) return null;
-        initStubDataIfNeeded();
         ru.mirea.belkinaed.recipeheaven.data.storage.models.Recipe dataRecipe = recipeStorage.getRecipeById(id);
         return mapToDomain(dataRecipe);
     }
 
     @Override
     public ru.mirea.belkinaed.recipeheaven.domain.models.Recipe[] getRecipes() {
-        if (recipeStorage == null) return getMockRecipes();
-        initStubDataIfNeeded();
         List<ru.mirea.belkinaed.recipeheaven.data.storage.models.Recipe> dataRecipes = recipeStorage.getAllRecipes();
         if (dataRecipes == null || dataRecipes.isEmpty()) {
             return getMockRecipes();
@@ -88,16 +62,12 @@ public class RecipeRepositoryImpl implements ru.mirea.belkinaed.recipeheaven.dom
 
     @Override
     public ru.mirea.belkinaed.recipeheaven.domain.models.Recipe[] getRecipesByWeatherType(String type) {
-        if (recipeStorage == null) return new ru.mirea.belkinaed.recipeheaven.domain.models.Recipe[0];
-        initStubDataIfNeeded();
         List<ru.mirea.belkinaed.recipeheaven.data.storage.models.Recipe> dataRecipes = recipeStorage.getRecipesByWeatherType(type);
         return mapToDomainArray(dataRecipes);
     }
 
     @Override
     public ru.mirea.belkinaed.recipeheaven.domain.models.Recipe[] getRecipesByUser(int userId) {
-        if (recipeStorage == null) return new ru.mirea.belkinaed.recipeheaven.domain.models.Recipe[0];
-        initStubDataIfNeeded();
         List<ru.mirea.belkinaed.recipeheaven.data.storage.models.Recipe> dataRecipes = recipeStorage.getRecipesByUserId(userId);
         return mapToDomainArray(dataRecipes);
     }

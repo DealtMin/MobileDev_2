@@ -50,7 +50,7 @@ public class NetworkApi implements WeatherStorage {
                 if (currentWeather != null) {
                     int weatherCode = currentWeather.getWeatherCode();
                     String parsedWeather = parseWeatherCode(weatherCode);
-                    Log.d(TAG, "Successfully fetched weather via Retrofit: " + parsedWeather);
+                    Log.d(TAG, "Successfully fetched weather " + parsedWeather);
                     return new Weather(parsedWeather);
                 } else {
                     Log.w(TAG, "Weather response body missing current_weather object");
